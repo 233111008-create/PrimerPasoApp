@@ -23,44 +23,46 @@ class DefaultFirebaseOptions {
   static const String _storageBucket = 'primerpaso-92fe3.firebasestorage.app';
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBYbVGP_lk8nlkgf10N8hxzFplVXIqtHVY',
-    appId: '1:598403359944:web:ac1ff27557e2900e3d31fd',
-    messagingSenderId: '598403359944',
-    projectId: 'primerpaso-9d702',
-    authDomain: 'primerpaso-9d702.firebaseapp.com',
-    storageBucket: 'primerpaso-9d702.firebasestorage.app',
+    apiKey: _apiKey,
+    appId: '1:496098287203:web:b9c2023fe9f03b7b1e2256',
+    messagingSenderId: _messagingSenderId,
+    projectId: _projectId,
+    authDomain: 'primerpaso-92fe3.firebaseapp.com',
+    storageBucket: _storageBucket,
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAoFE5XDqP0aS9oi_CDM_u4GpdU7iPZ4u0',
-    appId: '1:598403359944:android:aa341bb33c2010cc3d31fd',
-    messagingSenderId: '598403359944',
-    projectId: 'primerpaso-9d702',
-    storageBucket: 'primerpaso-9d702.firebasestorage.app',
+    apiKey: _apiKey,
+    appId: '1:496098287203:android:78c29164ebea2b3c1e2256',
+    messagingSenderId: _messagingSenderId,
+    projectId: _projectId,
+    storageBucket: _storageBucket,
   );
+
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBivCnS4AWNe66RmxxkakZdPB5Qj0d45Bo',
-    appId: '1:598403359944:ios:b8f68c0ec46efe0a3d31fd',
-    messagingSenderId: '598403359944',
-    projectId: 'primerpaso-9d702',
-    storageBucket: 'primerpaso-9d702.firebasestorage.app',
+    apiKey: _apiKey,
+    appId: '1:496098287203:ios:083b730c70d822a21e2256',
+    messagingSenderId: _messagingSenderId,
+    projectId: _projectId,
+    storageBucket: _storageBucket,
     iosBundleId: 'com.example.primerPaso',
   );
+
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBivCnS4AWNe66RmxxkakZdPB5Qj0d45Bo',
-    appId: '1:598403359944:ios:b8f68c0ec46efe0a3d31fd',
-    messagingSenderId: '598403359944',
-    projectId: 'primerpaso-9d702',
-    storageBucket: 'primerpaso-9d702.firebasestorage.app',
+    apiKey: _apiKey,
+    appId: '1:496098287203:ios:083b730c70d822a21e2256',
+    messagingSenderId: _messagingSenderId,
+    projectId: _projectId,
+    storageBucket: _storageBucket,
     iosBundleId: 'com.example.primerPaso',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBYbVGP_lk8nlkgf10N8hxzFplVXIqtHVY',
-    appId: '1:598403359944:web:67f46eea33cdc0cf3d31fd',
-    messagingSenderId: '598403359944',
-    projectId: 'primerpaso-9d702',
-    authDomain: 'primerpaso-9d702.firebaseapp.com',
-    storageBucket: 'primerpaso-9d702.firebasestorage.app',
+    apiKey: _apiKey,
+    appId: '1:496098287203:web:9c8a46fd99db78221e2256',
+    messagingSenderId: _messagingSenderId,
+    projectId: _projectId,
+    authDomain: 'primerpaso-92fe3.firebaseapp.com',
+    storageBucket: _storageBucket,
   );
 }
