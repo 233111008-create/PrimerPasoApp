@@ -15,9 +15,12 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final AuthRepository _auth = AuthRepository();
+  final _formKey = GlobalKey<FormState>();
   final _correoCtrl = TextEditingController();
   final _contrasenaCtrl = TextEditingController();
+  final _confirmarCtrl = TextEditingController();
   bool _esRegistro = false;
+  bool _verContrasena = false;
   bool _cargando = false;
   String? _error;
 
@@ -25,16 +28,14 @@ class _AuthScreenState extends State<AuthScreen> {
   void dispose() {
     _correoCtrl.dispose();
     _contrasenaCtrl.dispose();
+    _confirmarCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _enviar() async {
+    if (!_formKey.currentState!.validate()) return;
     final correo = _correoCtrl.text.trim();
     final contrasena = _contrasenaCtrl.text;
-    if (correo.isEmpty || contrasena.isEmpty) {
-      setState(() => _error = 'Escribe tu correo y contraseña.');
-      return;
-    }
     setState(() {
       _cargando = true;
       _error = null;
@@ -52,7 +53,12 @@ class _AuthScreenState extends State<AuthScreen> {
         (route) => false,
       );
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       setState(() => _error = AuthRepository.mensajeDeError(e));
+    } catch (e) {
+      debugPrint('Error de autenticación: $e');
+      if (!mounted) return;
+      setState(() => _error = 'Ocurrió un error inesperado. Inténtalo de nuevo.');
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -82,7 +88,9 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ],
                 ),
-                child: Column(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
                   children: [
                     Image.asset(
                       'img/logo.png',
@@ -95,23 +103,67 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    TextField(
+                    TextFormField(
                       controller: _correoCtrl,
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
                         labelText: 'Correo electrónico',
                         prefixIcon: Icon(Icons.mail_outline),
                       ),
+                      validator: (valor) {
+                        final v = (valor ?? '').trim();
+                        if (v.isEmpty) return 'Escribe tu correo electrónico';
+                        final formato = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+                        if (!formato.hasMatch(v)) {
+                          return 'Escribe un correo válido (ej. nombre@correo.com)';
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    TextField(
+                    TextFormField(
                       controller: _contrasenaCtrl,
-                      obscureText: true,
-                      decoration: const InputDecoration(
+                      obscureText: !_verContrasena,
+                      decoration: InputDecoration(
                         labelText: 'Contraseña',
-                        prefixIcon: Icon(Icons.lock_outline),
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          tooltip: _verContrasena ? 'Ocultar' : 'Mostrar',
+                          icon: Icon(
+                            _verContrasena
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          onPressed: () =>
+                              setState(() => _verContrasena = !_verContrasena),
+                        ),
                       ),
+                      validator: (valor) {
+                        final v = valor ?? '';
+                        if (v.isEmpty) return 'Escribe tu contraseña';
+                        if (_esRegistro && v.length < 6) {
+                          return 'Usa al menos 6 caracteres';
+                        }
+                        return null;
+                      },
                     ),
+                    if (_esRegistro) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      TextFormField(
+                        controller: _confirmarCtrl,
+                        obscureText: !_verContrasena,
+                        decoration: const InputDecoration(
+                          labelText: 'Confirmar contraseña',
+                          prefixIcon: Icon(Icons.lock_outline),
+                        ),
+                        validator: (valor) {
+                          if (valor != _contrasenaCtrl.text) {
+                            return 'Las contraseñas no coinciden';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       Text(
@@ -132,6 +184,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           : () => setState(() {
                               _esRegistro = !_esRegistro;
                               _error = null;
+                              _confirmarCtrl.clear();
                             }),
                       child: Text(
                         _esRegistro
@@ -140,6 +193,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ],
+                ),
                 ),
               ),
             ),

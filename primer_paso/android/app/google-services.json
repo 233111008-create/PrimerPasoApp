@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "496098287203",
-    "project_id": "primerpaso-92fe3",
-    "storage_bucket": "primerpaso-92fe3.firebasestorage.app"
+    "project_number": "598403359944",
+    "project_id": "primerpaso-9d702",
+    "storage_bucket": "primerpaso-9d702.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:496098287203:android:78c29164ebea2b3c1e2256",
+        "mobilesdk_app_id": "1:598403359944:android:aa341bb33c2010cc3d31fd",
         "android_client_info": {
           "package_name": "com.example.primer_paso"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCUH0BMK950vuhvRFUcK7l-ZOqD5qsXRTQ"
+          "current_key": "AIzaSyAoFE5XDqP0aS9oi_CDM_u4GpdU7iPZ4u0"
         }
       ],
       "services": {

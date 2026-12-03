@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthRepository {
@@ -21,6 +22,17 @@ class AuthRepository {
     await _auth.signOut();
   }
 
+  /// Un usuario es administrador si existe el documento `admins/{uid}`.
+  Future<bool> esAdmin() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return false;
+    final doc = await FirebaseFirestore.instance
+        .collection('admins')
+        .doc(uid)
+        .get();
+    return doc.exists;
+  }
+
   static String mensajeDeError(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':
@@ -35,6 +47,8 @@ class AuthRepository {
       case 'wrong-password':
       case 'invalid-credential':
         return 'Correo o contraseña incorrectos.';
+      case 'too-many-requests':
+        return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
       case 'network-request-failed':
         return 'No hay conexión a internet.';
       default:
