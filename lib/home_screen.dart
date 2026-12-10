@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'admin_panel_screen.dart';
 import 'auth_repository.dart';
 import 'auth_screen.dart';
 import 'cart_badge.dart';
@@ -13,7 +14,6 @@ import 'favoritos_provider.dart';
 import 'favoritos_screen.dart';
 import 'servicios_screen.dart';
 import 'vacante_detail_screen.dart';
-import 'vacante_form_screen.dart';
 import 'vacante_model.dart';
 import 'vacante_repository.dart';
 import 'vacantes_screen.dart';
@@ -246,10 +246,10 @@ class _HomeScreenState extends State<HomeScreen> {
             if (_esAdmin) ...[
               const SizedBox(height: AppSpacing.md),
               CustomButton(
-                texto: 'Publicar oportunidad (admin)',
-                icono: Icons.add_circle_outline,
+                texto: 'Panel de administración',
+                icono: Icons.admin_panel_settings_outlined,
                 outlined: true,
-                onPressed: () => _ir(const VacanteFormScreen()),
+                onPressed: () => _ir(const AdminPanelScreen()),
               ),
             ],
             const SizedBox(height: AppSpacing.md),
