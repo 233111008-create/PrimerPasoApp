@@ -24,12 +24,7 @@ class VacanteDetailScreen extends StatelessWidget {
   });
 
   Future<void> _editar(BuildContext context) async {
-    final cambio = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => VacanteFormScreen(vacante: vacante),
-      ),
-    );
+    final cambio = await VacanteFormScreen.mostrar(context, vacante: vacante);
     if (cambio == true && context.mounted) Navigator.pop(context, true);
   }
 

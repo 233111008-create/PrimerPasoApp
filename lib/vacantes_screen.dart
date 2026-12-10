@@ -77,10 +77,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
   }
 
   Future<void> _nueva() async {
-    final cambio = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (context) => const VacanteFormScreen()),
-    );
+    final cambio = await VacanteFormScreen.mostrar(context);
     if (cambio == true && mounted) _cargar();
   }
 
