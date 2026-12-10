@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-
 import 'servicio_model.dart';
 
-/// Catálogo de la tienda. Vive en la app (no en Firestore), igual que el
-/// carrito. Los precios son de ejemplo.
-const List<Servicio> serviciosDisponibles = [
+/// Servicios de ejemplo para la tienda. El catálogo real vive en Firestore
+/// (colección `Servicio`); el administrador puede subir estos ejemplos con
+/// el botón "Cargar ejemplos". Los precios son de ejemplo.
+const List<Servicio> serviciosSemilla = [
   Servicio(
     id: 's1',
     nombre: 'Revisión de CV',
@@ -13,7 +12,7 @@ const List<Servicio> serviciosDisponibles = [
         'Un asesor revisa tu CV y te devuelve comentarios claros para mejorarlo antes de enviarlo a una vacante.',
     duracion: 'Entrega en 48 horas',
     precio: 149,
-    icono: Icons.description_outlined,
+    iconoClave: 'documento',
     incluye: [
       'Revisión de redacción y ortografía',
       'Sugerencias para destacar tus proyectos',
@@ -28,7 +27,7 @@ const List<Servicio> serviciosDisponibles = [
         'Pasamos tu información a una plantilla moderna, fácil de leer y pensada para reclutadores.',
     duracion: 'Entrega en 3 días',
     precio: 249,
-    icono: Icons.design_services_outlined,
+    iconoClave: 'diseno',
     incluye: [
       'Plantilla moderna de una página',
       'Archivo editable y en PDF',
@@ -43,7 +42,7 @@ const List<Servicio> serviciosDisponibles = [
         'Te ayudamos a escribir una carta de motivos clara y convincente para tu solicitud de beca.',
     duracion: 'Entrega en 3 días',
     precio: 179,
-    icono: Icons.edit_note,
+    iconoClave: 'carta',
     incluye: [
       'Estructura paso a paso',
       'Revisión de ortografía y estilo',
@@ -58,7 +57,7 @@ const List<Servicio> serviciosDisponibles = [
         'Revisamos tu perfil para que los reclutadores te encuentren y entiendan rápido qué sabes hacer.',
     duracion: 'Entrega en 48 horas',
     precio: 99,
-    icono: Icons.person_search_outlined,
+    iconoClave: 'perfil',
     incluye: [
       'Revisión de foto, titular y extracto',
       'Palabras clave para tu área',
@@ -73,7 +72,7 @@ const List<Servicio> serviciosDisponibles = [
         'Practica con un asesor una entrevista como las reales y recibe retroalimentación al terminar.',
     duracion: 'Sesión de 45 minutos en línea',
     precio: 199,
-    icono: Icons.record_voice_over_outlined,
+    iconoClave: 'entrevista',
     incluye: [
       'Preguntas frecuentes de reclutadores',
       'Retroalimentación al final de la sesión',
@@ -88,7 +87,7 @@ const List<Servicio> serviciosDisponibles = [
         'Simulacro de entrevista en inglés para vacantes que lo piden. Ideal si tu nivel es básico o intermedio.',
     duracion: 'Sesión de 45 minutos en línea',
     precio: 249,
-    icono: Icons.translate,
+    iconoClave: 'idioma',
     incluye: [
       'Preguntas comunes en inglés',
       'Frases útiles para presentarte',
@@ -103,7 +102,7 @@ const List<Servicio> serviciosDisponibles = [
         'Aprende lo que más piden en un primer empleo de oficina: fórmulas, tablas y gráficas sencillas.',
     duracion: '6 horas en línea',
     precio: 299,
-    icono: Icons.table_chart_outlined,
+    iconoClave: 'tabla',
     incluye: [
       'Fórmulas y tablas básicas',
       'Ejercicios prácticos',
@@ -118,7 +117,7 @@ const List<Servicio> serviciosDisponibles = [
         'Curso corto para atender a clientes por teléfono, chat y en persona con seguridad y buen trato.',
     duracion: '4 horas en línea',
     precio: 249,
-    icono: Icons.support_agent,
+    iconoClave: 'soporte',
     incluye: [
       'Comunicación clara y amable',
       'Cómo manejar quejas',
@@ -133,7 +132,7 @@ const List<Servicio> serviciosDisponibles = [
         'Trabajo en equipo, comunicación y manejo del tiempo: lo que más valoran las empresas en un primer empleo.',
     duracion: '3 horas en línea',
     precio: 199,
-    icono: Icons.groups_outlined,
+    iconoClave: 'grupo',
     incluye: [
       'Dinámicas en equipo',
       'Ejemplos para usar en tu entrevista',
