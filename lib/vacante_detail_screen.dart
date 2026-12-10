@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core_theme.dart';
 import 'custom_button.dart';
 import 'favoritos_provider.dart';
+import 'servicios_screen.dart';
 import 'vacante_form_screen.dart';
 import 'vacante_image.dart';
 import 'vacante_model.dart';
@@ -23,12 +24,7 @@ class VacanteDetailScreen extends StatelessWidget {
   });
 
   Future<void> _editar(BuildContext context) async {
-    final cambio = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => VacanteFormScreen(vacante: vacante),
-      ),
-    );
+    final cambio = await VacanteFormScreen.mostrar(context, vacante: vacante);
     if (cambio == true && context.mounted) Navigator.pop(context, true);
   }
 
@@ -110,23 +106,64 @@ class VacanteDetailScreen extends StatelessWidget {
           Text(vacante.titulo, style: estilo.headlineSmall),
           const SizedBox(height: AppSpacing.xs),
           Text(vacante.empresa, style: estilo.bodyMedium),
-          const SizedBox(height: AppSpacing.lg),
-          _Dato(
-            icono: Icons.location_on_outlined,
-            titulo: 'Ubicación',
-            valor: '${vacante.ubicacion} · ${vacante.modalidad}',
-          ),
-          _Dato(
-            icono: Icons.payments_outlined,
-            titulo: 'Apoyo',
-            valor: vacante.apoyo,
-          ),
-          _Dato(
-            icono: Icons.event_outlined,
-            titulo: 'Fecha límite',
-            valor: vacante.fechaLimite,
-          ),
           const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              _Etiqueta(
+                texto: vacante.tipo,
+                color: AppColors.colorTipo(vacante.tipo),
+              ),
+              _Etiqueta(
+                texto: vacante.modalidad,
+                color: AppColors.textoSecundario,
+              ),
+              if (_textoPlazo() != null)
+                _Etiqueta(texto: _textoPlazo()!, color: _colorPlazo()),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          // Datos principales agrupados en una tarjeta.
+          Container(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              0,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.sombra,
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                _Dato(
+                  icono: Icons.location_on_outlined,
+                  titulo: 'Ubicación',
+                  valor: '${vacante.ubicacion} · ${vacante.modalidad}',
+                ),
+                _Dato(
+                  icono: Icons.payments_outlined,
+                  titulo: 'Apoyo',
+                  valor: vacante.apoyo,
+                ),
+                _Dato(
+                  icono: Icons.event_outlined,
+                  titulo: 'Fecha límite',
+                  valor: vacante.fechaLimite,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Text('Descripción', style: estilo.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           Text(vacante.descripcion, style: estilo.bodyMedium),
@@ -148,6 +185,40 @@ class VacanteDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
+          const SizedBox(height: AppSpacing.md),
+          // Invitación a la tienda para llegar mejor preparado.
+          InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ServiciosScreen(),
+                ),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.acento.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.tips_and_updates_outlined, color: AppColors.acento),
+                  SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      '¿Quieres llegar mejor preparado? Revisa tu CV o '
+                      'practica tu entrevista en la tienda.',
+                      style: TextStyle(color: AppColors.textoPrincipal),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: AppColors.textoSecundario),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
           CustomButton(
             texto: esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos',
@@ -155,6 +226,49 @@ class VacanteDetailScreen extends StatelessWidget {
             onPressed: () => alternarFavorito(context, vacante.id),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Aviso de plazo según la fecha límite (igual que en la tarjeta).
+  String? _textoPlazo() {
+    final dias = vacante.diasRestantes;
+    if (dias == null) return null;
+    if (dias < 0) return 'Vencida';
+    if (dias == 0) return 'Vence hoy';
+    if (dias == 1) return 'Vence mañana';
+    return 'Vence en $dias días';
+  }
+
+  Color _colorPlazo() {
+    final dias = vacante.diasRestantes ?? 0;
+    if (dias < 0) return AppColors.textoSecundario;
+    if (dias <= 7) return AppColors.favorito;
+    return AppColors.beca;
+  }
+}
+
+class _Etiqueta extends StatelessWidget {
+  final String texto;
+  final Color color;
+
+  const _Etiqueta({required this.texto, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        texto,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
       ),
     );
   }

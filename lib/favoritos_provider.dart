@@ -2,16 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'favoritos_repository.dart';
+import 'vacante_model.dart';
 
 /// Estado de favoritos del usuario. Guarda solo los ids; los datos de cada
 /// oportunidad se leen de Firestore. Los cambios se persisten por usuario.
 class FavoritosProvider extends ChangeNotifier {
-  final FavoritosRepository _repository = FavoritosRepository();
+  FavoritosProvider({FavoritosRepository? repository})
+    : _repository = repository ?? FavoritosRepository();
+
+  final FavoritosRepository _repository;
   final Set<String> _ids = {};
 
   Set<String> get ids => Set.unmodifiable(_ids);
+  int get cantidad => _ids.length;
 
   bool esFavorito(String id) => _ids.contains(id);
+
+  /// Compatibilidad con vistas que trabajan directamente con una vacante.
+  void agregar(Vacante vacante) {
+    if (_ids.add(vacante.id)) notifyListeners();
+  }
+
+  void quitar(Vacante vacante) {
+    if (_ids.remove(vacante.id)) notifyListeners();
+  }
 
   /// Descarga los favoritos del usuario con sesión iniciada.
   Future<void> cargar() async {
@@ -28,7 +42,8 @@ class FavoritosProvider extends ChangeNotifier {
 
   /// Agrega o quita un favorito. Actualiza la pantalla de inmediato y
   /// revierte el cambio si Firestore falla. Devuelve false si falló.
-  Future<bool> alternar(String id) async {
+  Future<bool> alternar(Object vacanteOId) async {
+    final id = vacanteOId is Vacante ? vacanteOId.id : vacanteOId.toString();
     final eraFavorito = esFavorito(id);
     if (eraFavorito) {
       _ids.remove(id);

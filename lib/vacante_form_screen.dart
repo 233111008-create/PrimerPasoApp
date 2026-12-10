@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'admin_ui.dart';
 import 'core_theme.dart';
 import 'vacante_image.dart';
 import 'vacante_model.dart';
@@ -7,10 +8,19 @@ import 'vacante_repository.dart';
 
 /// Formulario para crear o editar una oportunidad (solo administrador).
 /// Si recibe [vacante] edita; si no, crea una nueva.
+/// Se muestra como una hoja que se sobrepone a la pantalla actual:
+/// usa [VacanteFormScreen.mostrar]. Devuelve true si hubo cambios.
 class VacanteFormScreen extends StatefulWidget {
   final Vacante? vacante;
 
   const VacanteFormScreen({super.key, this.vacante});
+
+  static Future<bool?> mostrar(BuildContext context, {Vacante? vacante}) {
+    return mostrarHojaAdmin<bool>(
+      context,
+      builder: (_) => VacanteFormScreen(vacante: vacante),
+    );
+  }
 
   @override
   State<VacanteFormScreen> createState() => _VacanteFormScreenState();
@@ -149,199 +159,194 @@ class _VacanteFormScreenState extends State<VacanteFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_esEdicion ? 'Editar oportunidad' : 'Nueva oportunidad'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: SizedBox(
-                      height: 150,
-                      width: double.infinity,
-                      child: VacanteImage(ruta: _vistaPrevia, tipo: _tipo),
-                    ),
+    return HojaAdmin(
+      titulo: _esEdicion ? 'Editar oportunidad' : 'Nueva oportunidad',
+      hijo: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    height: 150,
+                    width: double.infinity,
+                    child: VacanteImage(ruta: _vistaPrevia, tipo: _tipo),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _tituloCtrl,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(labelText: 'Título'),
-                    validator: (v) {
-                      final r = _requerido(v, 'Escribe el título');
-                      if (r != null) return r;
-                      if (v!.trim().length < 4) return 'Usa al menos 4 caracteres';
-                      return null;
-                    },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _tituloCtrl,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(labelText: 'Título'),
+                  validator: (v) {
+                    final r = _requerido(v, 'Escribe el título');
+                    if (r != null) return r;
+                    if (v!.trim().length < 4) return 'Usa al menos 4 caracteres';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _empresaCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Empresa u organización',
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _empresaCtrl,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Empresa u organización',
-                    ),
-                    validator: (v) => _requerido(v, 'Escribe la empresa'),
+                  validator: (v) => _requerido(v, 'Escribe la empresa'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  initialValue: _tipo,
+                  decoration: const InputDecoration(labelText: 'Tipo'),
+                  items: tiposOportunidad
+                      .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                      .toList(),
+                  onChanged: (valor) =>
+                      setState(() => _tipo = valor ?? _tipo),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  initialValue: _modalidad,
+                  decoration: const InputDecoration(labelText: 'Modalidad'),
+                  items: modalidades
+                      .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                      .toList(),
+                  onChanged: (valor) =>
+                      setState(() => _modalidad = valor ?? _modalidad),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _ubicacionCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Ubicación',
+                    prefixIcon: Icon(Icons.location_on_outlined),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  DropdownButtonFormField<String>(
-                    initialValue: _tipo,
-                    decoration: const InputDecoration(labelText: 'Tipo'),
-                    items: tiposOportunidad
-                        .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                        .toList(),
-                    onChanged: (valor) =>
-                        setState(() => _tipo = valor ?? _tipo),
+                  validator: (v) => _requerido(v, 'Escribe la ubicación'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _apoyoCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Apoyo o sueldo',
+                    prefixIcon: Icon(Icons.payments_outlined),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  DropdownButtonFormField<String>(
-                    initialValue: _modalidad,
-                    decoration: const InputDecoration(labelText: 'Modalidad'),
-                    items: modalidades
-                        .map((m) => DropdownMenuItem(value: m, child: Text(m)))
-                        .toList(),
-                    onChanged: (valor) =>
-                        setState(() => _modalidad = valor ?? _modalidad),
+                  validator: (v) => _requerido(v, 'Indica el apoyo o sueldo'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _fechaCtrl,
+                  readOnly: true,
+                  onTap: _elegirFecha,
+                  decoration: const InputDecoration(
+                    labelText: 'Fecha límite (AAAA-MM-DD)',
+                    prefixIcon: Icon(Icons.event_outlined),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _ubicacionCtrl,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Ubicación',
-                      prefixIcon: Icon(Icons.location_on_outlined),
-                    ),
-                    validator: (v) => _requerido(v, 'Escribe la ubicación'),
+                  validator: (v) {
+                    final texto = (v ?? '').trim();
+                    if (texto.isEmpty) return 'Elige la fecha límite';
+                    if (DateTime.tryParse(texto) == null) {
+                      return 'Fecha no válida';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _descripcionCtrl,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Descripción',
+                    alignLabelWithHint: true,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _apoyoCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Apoyo o sueldo',
-                      prefixIcon: Icon(Icons.payments_outlined),
-                    ),
-                    validator: (v) => _requerido(v, 'Indica el apoyo o sueldo'),
+                  validator: (v) {
+                    final r = _requerido(v, 'Escribe una descripción');
+                    if (r != null) return r;
+                    if (v!.trim().length < 20) {
+                      return 'Describe la oportunidad con al menos 20 caracteres';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _requisitosCtrl,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'Requisitos',
+                    helperText: 'Escribe un requisito por línea',
+                    alignLabelWithHint: true,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _fechaCtrl,
-                    readOnly: true,
-                    onTap: _elegirFecha,
-                    decoration: const InputDecoration(
-                      labelText: 'Fecha límite (AAAA-MM-DD)',
-                      prefixIcon: Icon(Icons.event_outlined),
-                    ),
-                    validator: (v) {
-                      final texto = (v ?? '').trim();
-                      if (texto.isEmpty) return 'Elige la fecha límite';
-                      if (DateTime.tryParse(texto) == null) {
-                        return 'Fecha no válida';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _descripcionCtrl,
-                    maxLines: 4,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Descripción',
-                      alignLabelWithHint: true,
-                    ),
-                    validator: (v) {
-                      final r = _requerido(v, 'Escribe una descripción');
-                      if (r != null) return r;
-                      if (v!.trim().length < 20) {
-                        return 'Describe la oportunidad con al menos 20 caracteres';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _requisitosCtrl,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Requisitos',
-                      helperText: 'Escribe un requisito por línea',
-                      alignLabelWithHint: true,
-                    ),
-                    validator: (v) {
-                      final hayRequisitos = (v ?? '')
-                          .split('\n')
-                          .any((r) => r.trim().isNotEmpty);
-                      return hayRequisitos
-                          ? null
-                          : 'Agrega al menos un requisito';
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _imagenCtrl,
-                    keyboardType: TextInputType.url,
-                    decoration: InputDecoration(
-                      labelText: 'Imagen (opcional: URL o ruta local)',
-                      helperText: 'Pega la URL de una imagen y pulsa el ojo',
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.visibility),
-                        tooltip: 'Vista previa',
-                        onPressed: () => setState(
-                          () => _vistaPrevia = _imagenCtrl.text.trim(),
-                        ),
+                  validator: (v) {
+                    final hayRequisitos = (v ?? '')
+                        .split('\n')
+                        .any((r) => r.trim().isNotEmpty);
+                    return hayRequisitos
+                        ? null
+                        : 'Agrega al menos un requisito';
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _imagenCtrl,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: 'Imagen (opcional: URL o ruta local)',
+                    helperText: 'Pega la URL de una imagen y pulsa el ojo',
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.visibility),
+                      tooltip: 'Vista previa',
+                      onPressed: () => setState(
+                        () => _vistaPrevia = _imagenCtrl.text.trim(),
                       ),
                     ),
-                    validator: (v) {
-                      final texto = (v ?? '').trim();
-                      if (texto.startsWith('http')) {
-                        final uri = Uri.tryParse(texto);
-                        if (uri == null || !uri.hasAuthority) {
-                          return 'La URL de la imagen no es válida';
-                        }
-                      }
-                      return null;
-                    },
-                    onFieldSubmitted: (valor) =>
-                        setState(() => _vistaPrevia = valor.trim()),
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: AppColors.favorito),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.lg),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _guardando ? null : _guardar,
-                      child: _guardando
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(
-                              _esEdicion
-                                  ? 'Guardar cambios'
-                                  : 'Publicar oportunidad',
-                            ),
-                    ),
+                  validator: (v) {
+                    final texto = (v ?? '').trim();
+                    if (texto.startsWith('http')) {
+                      final uri = Uri.tryParse(texto);
+                      if (uri == null || !uri.hasAuthority) {
+                        return 'La URL de la imagen no es válida';
+                      }
+                    }
+                    return null;
+                  },
+                  onFieldSubmitted: (valor) =>
+                      setState(() => _vistaPrevia = valor.trim()),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: AppColors.favorito),
                   ),
                 ],
-              ),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _guardando ? null : _guardar,
+                    child: _guardando
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            _esEdicion
+                                ? 'Guardar cambios'
+                                : 'Publicar oportunidad',
+                          ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -77,10 +77,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
   }
 
   Future<void> _nueva() async {
-    final cambio = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (context) => const VacanteFormScreen()),
-    );
+    final cambio = await VacanteFormScreen.mostrar(context);
     if (cambio == true && mounted) _cargar();
   }
 
@@ -99,6 +96,14 @@ class _VacantesScreenState extends State<VacantesScreen> {
         const SnackBar(content: Text('No se pudieron cargar los ejemplos.')),
       );
     }
+  }
+
+  void _limpiarFiltros() {
+    _buscador.clear();
+    setState(() {
+      _texto = '';
+      _tipo = null;
+    });
   }
 
   Future<void> _abrirDetalle(Vacante v) async {
@@ -159,15 +164,54 @@ class _VacantesScreenState extends State<VacantesScreen> {
       busqueda: _texto,
     );
     if (lista.isEmpty) {
-      return const Center(child: Text('No se encontraron resultados.'));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.search_off,
+                size: 56,
+                color: AppColors.textoSecundario,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const Text(
+                'No se encontraron resultados.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: _limpiarFiltros,
+                child: const Text('Limpiar búsqueda y filtros'),
+              ),
+            ],
+          ),
+        ),
+      );
     }
     return RefreshIndicator(
       onRefresh: _cargar,
       child: ListView.builder(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        itemCount: lista.length,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        // El primer elemento es el contador de resultados.
+        itemCount: lista.length + 1,
         itemBuilder: (context, i) {
-          final v = lista[i];
+          if (i == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                lista.length == 1 ? '1 resultado' : '${lista.length} resultados',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            );
+          }
+          final v = lista[i - 1];
           return VacanteCard(
             vacante: v,
             esFavorito: favoritos.esFavorito(v.id),
@@ -224,9 +268,20 @@ class _VacantesScreenState extends State<VacantesScreen> {
             child: TextField(
               controller: _buscador,
               onChanged: (v) => setState(() => _texto = v),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Buscar por puesto, empresa o ciudad',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search),
+                // Botón para borrar lo escrito (solo si hay texto).
+                suffixIcon: _texto.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Borrar',
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _buscador.clear();
+                          setState(() => _texto = '');
+                        },
+                      ),
               ),
             ),
           ),

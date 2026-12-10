@@ -8,11 +8,31 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:primer_paso/favoritos_provider.dart';
+import 'package:primer_paso/favoritos_repository.dart';
 import 'package:primer_paso/vacante_model.dart';
 
+class _RepositorioFavoritosPrueba extends FavoritosRepository {
+  final Set<String> ids = {};
+
+  @override
+  Future<Set<String>> obtenerIds() async => Set<String>.from(ids);
+
+  @override
+  Future<void> agregar(String idVacante) async {
+    ids.add(idVacante);
+  }
+
+  @override
+  Future<void> quitar(String idVacante) async {
+    ids.remove(idVacante);
+  }
+}
+
 void main() {
-  test('Favoritos se pueden guardar y quitar', () {
-    final provider = FavoritosProvider();
+  test('Favoritos se pueden guardar y quitar', () async {
+    final provider = FavoritosProvider(
+      repository: _RepositorioFavoritosPrueba(),
+    );
     final vacante = Vacante(
       id: 'v-1',
       titulo: 'Desarrollador Flutter',
@@ -32,7 +52,7 @@ void main() {
     expect(provider.cantidad, 1);
     expect(provider.esFavorito(vacante.id), isTrue);
 
-    provider.alternar(vacante);
+    await provider.alternar(vacante);
     expect(provider.cantidad, 0);
     expect(provider.esFavorito(vacante.id), isFalse);
   });
